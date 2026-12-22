@@ -44,7 +44,7 @@ export default function ConfigForm({ config, onSave, saving, apiBase }: ConfigFo
         });
     };
 
-    const updateDisplay = (field: keyof DisplaySettings, value: number) => {
+    const updateDisplay = <K extends keyof DisplaySettings>(field: K, value: DisplaySettings[K]) => {
         setFormData({
             ...formData,
             display: { ...formData.display, [field]: value },
@@ -340,6 +340,37 @@ export default function ConfigForm({ config, onSave, saving, apiBase }: ConfigFo
             </section>
 
             </>)}
+
+            {/* Panel settings apply to both screens */}
+            <section>
+                <h3 className="text-sm font-semibold text-zinc-400 uppercase tracking-wide mb-4">
+                    Panel
+                </h3>
+                <div className="flex items-center justify-between gap-4 p-3 bg-zinc-800/50 rounded-lg border border-zinc-700">
+                    <div>
+                        <div className="font-medium text-sm">Fast refresh</div>
+                        <div className="text-xs text-zinc-500 mt-0.5">
+                            Shorter redraw. Red may look paler and older panels may not support it.
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        role="switch"
+                        aria-label="Fast refresh"
+                        aria-checked={formData.display.fast_refresh}
+                        onClick={() => updateDisplay("fast_refresh", !formData.display.fast_refresh)}
+                        className={`relative inline-flex h-6 w-11 flex-shrink-0 items-center rounded-full transition-colors ${
+                            formData.display.fast_refresh ? "bg-blue-500" : "bg-zinc-600"
+                        }`}
+                    >
+                        <span
+                            className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                                formData.display.fast_refresh ? "translate-x-6" : "translate-x-1"
+                            }`}
+                        />
+                    </button>
+                </div>
+            </section>
 
             {/* Weather Settings */}
             <section>

@@ -74,6 +74,7 @@ class DisplayModel(BaseModel):
     max_items: int = 5
     show_arrival_minutes_threshold: int = 10
     hide_arrival_before_minutes: int = 10
+    fast_refresh: bool = False
 
 class LayoutModel(BaseModel):
     """Layout configuration model."""

@@ -132,6 +132,37 @@ class EPD:
     
         return 0
 
+    def init_Fast(self):
+        if (epdconfig.module_init() != 0):
+            return -1
+        
+        # EPD hardware init start
+        self.reset()
+
+        self.send_command(0X00)
+        self.send_data(0x0F)
+
+        self.send_command(0x04)
+        epdconfig.delay_ms(100)
+        self.ReadBusy()
+
+        self.send_command(0x06)
+        self.send_data(0x27)
+        self.send_data(0x27) 
+        self.send_data(0x18)		
+        self.send_data(0x17)		
+
+        self.send_command(0xE0)
+        self.send_data(0x02)
+        self.send_command(0xE5)
+        self.send_data(0x5A)
+
+        self.send_command(0X50)
+        self.send_data(0x11)
+        self.send_data(0x07)
+        
+        return 0
+    
     def getbuffer(self, image):
         img = image
         imwidth, imheight = img.size

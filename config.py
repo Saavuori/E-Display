@@ -50,6 +50,7 @@ class DisplaySettings:
     max_items: int = 5
     show_arrival_minutes_threshold: int = 10
     hide_arrival_before_minutes: int = 10
+    fast_refresh: bool = False  # use the driver's init_Fast() waveform, if it has one
 
     @classmethod
     def from_dict(cls, data: dict) -> 'DisplaySettings':

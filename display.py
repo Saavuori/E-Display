@@ -245,6 +245,7 @@ class DisplayRenderer:
         self.layout = layout
         self.max_items = max_items
         self.show_minutes_threshold = show_minutes_threshold
+        self.fast_refresh = False
 
     @classmethod
     def from_config(cls, epd, config: Config, pic_dir: str = PIC_DIR) -> 'DisplayRenderer':
@@ -262,6 +263,7 @@ class DisplayRenderer:
         self.price_settings: PricesConfig = config.prices
         self.max_items = config.display.max_items
         self.show_minutes_threshold = config.display.show_arrival_minutes_threshold
+        self.fast_refresh = config.display.fast_refresh
 
     def initialize(self):
         """Initialize and clear the display."""
@@ -343,10 +345,24 @@ class DisplayRenderer:
         image_bw.paste(screen_bw, (0, 0))
         image_red.paste(screen_red, (0, 0))
 
-        self.epd.init()
+        self._init_for_draw()
         self.epd.display(self.epd.getbuffer(image_bw), self.epd.getbuffer(image_red))
         time.sleep(2)
         self.epd.sleep()
+
+    def _init_for_draw(self):
+        """Wake the panel, in fast mode when enabled and the driver supports it.
+
+        Clears always use the normal init(), so the daily one is a full-length
+        refresh that removes the ghosting fast refreshes leave behind.
+        """
+        if self.fast_refresh:
+            init_fast = getattr(self.epd, 'init_Fast', None)
+            if init_fast is not None:
+                init_fast()
+                return
+            print('Fast refresh is not supported by this display driver, using normal refresh.')
+        self.epd.init()
 
     def clear_screen(self):
         """Clear the display to avoid burn-in."""

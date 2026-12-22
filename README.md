@@ -145,7 +145,8 @@ Configuration is stored in `config.json` in the root directory. You can edit thi
     "display": {
         "max_items": 5,
         "show_arrival_minutes_threshold": 10,
-        "hide_arrival_before_minutes": 0
+        "hide_arrival_before_minutes": 0,
+        "fast_refresh": false
     },
     "layout": {
         "top_line_y": 90,
@@ -156,6 +157,13 @@ Configuration is stored in `config.json` in the root directory. You can edit thi
     }
 }
 ```
+
+### Fast refresh
+
+Set `"fast_refresh": true` under `display` (or turn on **Fast refresh** in the
+web UI) for a shorter redraw. It takes effect from the next refresh. Red may
+look paler, ghosting may increase, and older panels may not support it; turn it
+off if the picture looks wrong. Drivers without a fast mode ignore the setting.
 
 ### Spot-price screen
 

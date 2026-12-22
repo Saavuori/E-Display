@@ -15,6 +15,7 @@ export interface DisplaySettings {
     max_items: number;
     show_arrival_minutes_threshold: number;
     hide_arrival_before_minutes: number;
+    fast_refresh: boolean;
 }
 
 export interface WeatherSettings {
