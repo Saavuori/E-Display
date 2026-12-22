@@ -16,6 +16,7 @@ def _sample_config() -> Config:
             "max_items": 4,
             "show_arrival_minutes_threshold": 8,
             "hide_arrival_before_minutes": 2,
+            "fast_refresh": True,
         },
         "layout": {"clock_x": 123, "font_clock": 88},
         "weather": {"enabled": False, "location": "Tampere", "cache_minutes": 15},
@@ -30,6 +31,7 @@ def test_config_round_trip_preserves_values():
     assert restored.refresh_interval_seconds == 120
     assert restored.epd_driver == "epd7in5_V2"
     assert restored.display.max_items == 4
+    assert restored.display.fast_refresh is True
     assert restored.stops[0].id == "HSL:1"
     assert restored.layout.clock_x == 123
     assert restored.layout.font_clock == 88
@@ -76,6 +78,7 @@ def test_partial_display_block_keeps_defaults():
     assert cfg.display.max_items == 7
     assert cfg.display.show_arrival_minutes_threshold == 10
     assert cfg.display.hide_arrival_before_minutes == 10
+    assert cfg.display.fast_refresh is False
 
 
 def test_missing_config_file_still_applies_env_key(monkeypatch, tmp_path):

@@ -28,6 +28,10 @@ conventional-commit prefixes in the pushed commits. See
   "päivitetty hh:mm" note shows when they are more than an hour old.
 - A spot-price panel on the dashboard, and a layout editor for the price
   screen that shows the real rendered frame.
+- Fast refresh, a setting that shortens the panel's flashing redraw on the
+  7.5" B V2 panel. Off by default, because red may look paler, ghosting may
+  increase and older panels may not support it. The daily screen clear still
+  uses the normal refresh.
 - `CHANGELOG.md` — this file.
 - `CLAUDE.md` — project instructions for Claude Code.
 - CI builds the backend Docker image on every pull request, so a base-image or

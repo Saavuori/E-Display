@@ -48,7 +48,8 @@
     "display": {
         "max_items": 5,
         "show_arrival_minutes_threshold": 10,
-        "hide_arrival_before_minutes": 5
+        "hide_arrival_before_minutes": 5,
+        "fast_refresh": false
     },
     "layout": {
         "top_line_y": 90,

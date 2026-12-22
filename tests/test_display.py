@@ -3,6 +3,9 @@
 import time
 from datetime import datetime, timedelta, timezone
 
+import pytest
+from PIL import Image
+
 from config import Config, SCREEN_PRICES
 from display import BusArrival, BusScheduleDisplay, DisplayRenderer, HSLClient, load_epd_driver, sleep_seconds
 from prices import HELSINKI, build_view, parse_viewer_response
@@ -178,3 +181,52 @@ def test_render_prices_without_data(tmp_path):
     view = build_view(None, cfg.prices, datetime.now(timezone.utc))
     bw, red = DisplayRenderer.from_config(epd_mock.EPD(), cfg, pic_dir=str(tmp_path)).render_prices(view)
     assert bw.getextrema() == (0, 255)
+
+
+class _RecordingEPD:
+    """Panel stand-in that records which driver calls were made."""
+
+    width, height = 800, 480
+
+    def __init__(self):
+        self.calls = []
+
+    def init(self):
+        self.calls.append("init")
+
+    def Clear(self):
+        self.calls.append("Clear")
+
+    def getbuffer(self, image):
+        return image
+
+    def display(self, black, red):
+        self.calls.append("display")
+
+    def sleep(self):
+        self.calls.append("sleep")
+
+
+class _RecordingFastEPD(_RecordingEPD):
+    def init_Fast(self):
+        self.calls.append("init_Fast")
+
+
+@pytest.mark.parametrize("epd_class, fast, expected_init", [
+    (_RecordingFastEPD, False, "init"),
+    (_RecordingFastEPD, True, "init_Fast"),
+    (_RecordingEPD, True, "init"),  # driver has no fast mode
+])
+def test_write_to_screen_picks_refresh_mode(monkeypatch, epd_class, fast, expected_init):
+    monkeypatch.setattr("display.time.sleep", lambda _: None)
+    epd = epd_class()
+    renderer = DisplayRenderer.from_config(epd, Config.from_dict({"display": {"fast_refresh": fast}}))
+    blank = Image.new("1", (800, 480), 255)
+    renderer.write_to_screen(blank, blank)
+    assert epd.calls == [expected_init, "display", "sleep"]
+
+
+def test_clear_screen_always_uses_full_refresh():
+    epd = _RecordingFastEPD()
+    DisplayRenderer.from_config(epd, Config.from_dict({"display": {"fast_refresh": True}})).clear_screen()
+    assert epd.calls == ["init", "Clear"]
